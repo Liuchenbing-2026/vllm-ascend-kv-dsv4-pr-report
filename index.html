@@ -281,6 +281,187 @@
       .container { padding: 12px; }
       .header { padding: 14px; }
     }
+
+    /* Section 3: 16:9 Executive PPT Slide (CMB Open-Source Ecosystem) */
+    .nav-pill {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 6px 12px;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: #fee2e2;
+      border-color: #f87171;
+    }
+    .ppt-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-top: 24px;
+    }
+    .ppt-toolbar {
+      padding: 14px 20px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ppt-toolbar-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .print-btn {
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .print-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .ppt-canvas-outer {
+      padding: 22px;
+      background: #e9eef5;
+      overflow-x: auto;
+    }
+    .ppt-slide {
+      max-width: 1240px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 60%, #e8eef6 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+      padding: 28px 36px 24px;
+      color: #111827;
+      position: relative;
+    }
+    .ppt-slide-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .ppt-slide-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+    .ppt-slide-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+    .ppt-block-title {
+      margin: 14px 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ppt-block-title::before {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 17px;
+      background: #c81e1e;
+      border-radius: 2px;
+    }
+    .ppt-list {
+      margin: 0 0 12px;
+      padding-left: 20px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #1f2937;
+    }
+    .ppt-list li {
+      margin-bottom: 7px;
+    }
+    .ppt-kw {
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .ppt-red {
+      color: #c81e1e;
+      font-weight: 800;
+    }
+    .ppt-press-strip {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed #cbd5e1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .press-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid #c81e1e;
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .press-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    .press-head {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+    .press-quote {
+      font-size: 11.5px;
+      color: #475569;
+      line-height: 1.45;
+    }
+    @media (max-width: 980px) {
+      .ppt-press-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ppt-slide { padding: 20px; }
+    }
+    @media (max-width: 600px) {
+      .ppt-press-strip { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #ffffff; }
+      .header, .summary-cap, .section, .ppt-toolbar { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      .ppt-wrapper { border: none; box-shadow: none; margin: 0; }
+      .ppt-canvas-outer { padding: 0; background: #ffffff; }
+      .ppt-slide { border: none; box-shadow: none; max-width: 100%; padding: 18px 24px; }
+    }
   </style>
 </head>
 <body>
@@ -291,6 +472,7 @@
         <p class="subtitle" id="page-subtitle">聚焦 SSD Prefetch · Decode KV 回存 · Blocksize 命中率 · IndexCache · DeepSeek / GLM5 / Qwen 核心适配与优化（已剔除文档类，仅保留 MERGED，共 27 条）</p>
       </div>
       <div class="header-actions">
+        <a class="nav-pill" id="ppt-jump-link" href="#cmb-ecosystem-ppt">招行开源生态 PPT ↓</a>
         <span class="as-of-badge" id="as-of-badge">仅 MERGED · 截至 2026-12-03</span>
         <button class="lang-btn" id="lang-toggle" type="button">Switch to English</button>
       </div>
@@ -337,6 +519,17 @@
         <div id="empty-state" class="empty-state" style="display:none;"></div>
       </div>
     </section>
+
+    <!-- Section 3: 1-Page PPT Slide (CMB Ascend Open-Source Ecosystem) -->
+    <section class="ppt-wrapper" id="cmb-ecosystem-ppt">
+      <div class="ppt-toolbar">
+        <h2 class="ppt-toolbar-title" id="ppt-toolbar-title">三、单页汇报 PPT：招商银行 × 昇腾推理框架开源生态共建</h2>
+        <button class="print-btn" id="ppt-print-btn" type="button" onclick="window.print()">打印 / 另存单页 PDF</button>
+      </div>
+      <div class="ppt-canvas-outer">
+        <div class="ppt-slide" id="ppt-slide-body"></div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -344,8 +537,11 @@
       zh: {
         pageTitle: "SSD Prefetch / Decode KV / DSv4·GLM5·Qwen 已合入 PR 精炼总表",
         pageSubtitle: "聚焦 SSD Prefetch · Decode KV 回存 · Blocksize 命中率 · IndexCache · DeepSeek / GLM5 / Qwen 核心适配与优化（已剔除文档类，仅保留 MERGED，共 27 条）",
+        pptJump: "招行开源生态 PPT ↓",
         asOf: "仅 MERGED · 截至 2026-12-03",
         langBtn: "Switch to English",
+        pptToolbarTitle: "三、单页汇报 PPT：招商银行 × 昇腾推理框架开源生态共建",
+        pptPrintBtn: "打印 / 另存单页 PDF",
         capTitle: "一、整体总结与核心贡献概览",
         capProse: "围绕昇腾 NPU（vllm-ascend + Mooncake）推理全链路关键瓶颈，团队累计合入 27 项核心 PR（其中 Liuchenbing-2026 主导合入 20 项、HF-001 合入 5 项、ckeyever 合入 2 项）：在 KV 存储与传输层打通了独立 Mooncake SSD 预取、Decode 阶段 KV 回存与批量同步传输接口，解决长文本显存容量与跨步复用问题；在 DeepSeek V4 / V4.1 方向首创 IndexCache 跨步索引复用、落地 [32, 64, 128] 多档 Blocksize 命中率提升与 DSpark 自适应验证；在 GLM5 / GLM5 Flash 与 Qwen3.5 / GDN 系列中攻克 d2t 词表精度崩溃、TopKV2 AICore 异常、宽验证窗口状态错位及 LoRA 运行时等核心问题，全面支撑高吞吐、高精度规模化部署。",
         capHeaders: ["核心方向", "关键技术贡献与业务价值", "合入 PR 数", "主要贡献者"],
@@ -377,8 +573,11 @@
       en: {
         pageTitle: "Merged PR Table: SSD Prefetch, Decode KV & DSv4 / GLM5 / Qwen",
         pageSubtitle: "Covers SSD Prefetch, Decode KV Writeback, Blocksize & Hit Rate, IndexCache, DeepSeek/GLM5/Qwen adaptations & core fixes (docs excluded, 27 MERGED PRs total)",
+        pptJump: "CMB Ecosystem Slide ↓",
         asOf: "MERGED Only · As of 2026-12-03",
         langBtn: "切换中文",
+        pptToolbarTitle: "3. 1-Page Executive Slide: China Merchants Bank × Ascend Inference Open-Source Ecosystem",
+        pptPrintBtn: "Print / Save Slide PDF",
         capTitle: "1. Executive Summary & Contribution Overview",
         capProse: "Across the core Ascend NPU inference stack (vllm-ascend + Mooncake), the team has landed 27 production PRs (20 by Liuchenbing-2026, 5 by HF-001, and 2 by ckeyever): enabling standalone Mooncake SSD prefetch, Decode-phase KV writeback, and batched array KV transfer for long-context reuse; pioneering DSv4 IndexCache reuse, multi-granularity [32, 64, 128] blocksize prefix hit-rate optimization, and DSpark adaptive verification for DeepSeek V4/V4.1; and resolving critical accuracy and runtime bottlenecks across GLM5/GLM5 Flash and Qwen3.5/GDN.",
         capHeaders: ["Core Area", "Key Contributions & Value", "Merged PRs", "Contributors"],
@@ -798,6 +997,127 @@
       `;
     }
 
+    const PPT_SLIDE_HTML = {
+      zh: `
+        <div class="ppt-slide-header">
+          <h3 class="ppt-slide-title">招商银行 × 昇腾推理框架开源生态共建</h3>
+          <span class="ppt-slide-tag">推理开源底座 · 金融级 AI Infra 标杆（截至 2026-12）</span>
+        </div>
+
+        <div class="ppt-block-title">推理框架与底座生态共建</div>
+        <ul class="ppt-list">
+          <li>
+            <span class="ppt-kw">vLLM-Ascend</span>：深度共建昇腾开源推理引擎，<span class="ppt-red">招行Peng Yu（@paulyu12）与 Kai Xiong（@HF-001）双双入选官方 Committer</span>。@paulyu12 主导 Multi-LoRA、V1 引擎、ACLGraph 及 Qwen3/3.5 Dense &amp; MoE LoRA（已合入 26 项 PR），<span class="ppt-red">贡献自定义算子内核显著提升昇腾 LoRA 推理性能，获 vLLM-Ascend 官方 Release Notes 公开致谢</span>；@HF-001 主导昇腾原生与多级 KV Cache Offloading 框架、批量异步卸载、<span class="ppt-red">Decode KV 回存 Mooncake Store</span> 与 DSpark 自适应投机推理（已合入 32 项 PR）。
+          </li>
+          <li>
+            <span class="ppt-kw">Mooncake &amp; KV 缓存加速协同</span>：围绕金融长上下文与多轮对话高并发需求，联合推进 vLLM-Ascend × Mooncake <span class="ppt-red">独立客户端 SSD 预取、批量同步数组传输</span>与多租户隔离，协同落地 <span class="ppt-red">DSv4 IndexCache 跨步索引复用与 [32, 64, 128] 压缩 Blocksize 命中率优化</span>，突破显存墙与前缀复用瓶颈。
+          </li>
+          <li>
+            <span class="ppt-kw">HAMi &amp; 云原生异构算力调度</span>：结合 Kubernetes 与 CNCF 孵化项目 <span class="ppt-red">HAMi</span>，落地昇腾 vNPU 细粒度切分（最低 1 GB 显存 / 1% 算力）与三层网络拓扑感知调度，将<span class="ppt-red">近万张异构加速卡纳入统一控制平面</span>，实现硬件利用率由 35% 提升至 <span class="ppt-red">60%+</span>，同等条件下<span class="ppt-red">百万 Token 推理成本下降超 60%</span>。
+          </li>
+        </ul>
+
+        <div class="ppt-block-title">生态大会发声与标杆荣誉</div>
+        <ul class="ppt-list">
+          <li>
+            <span class="ppt-kw">2026.09 KubeCon + CloudNativeCon China（上海）</span>：凭借万卡云原生异构算力调度与训推一体实践，<span class="ppt-red">斩获 CNCF 最终用户案例研究大赛冠军（CNCF End User Case Study Award）</span>。
+          </li>
+          <li>
+            <span class="ppt-kw">2026.11 Agentic Infra 操作系统大会 &amp; openEuler Summit 2026（北京）</span>：招行 AI Infra 架构师团队受邀分享超节点与智能体基础设施时代的大模型底座协同实践。
+          </li>
+          <li>
+            <span class="ppt-kw">2026 初 深圳金融创新大赛 &amp; 开源社区持续输出</span>：凭借《金融大模型全栈自研技术体系与场景建设工程》获评<span class="ppt-red">一等奖</span>；持续在 vLLM-Ascend 版本发布、CNCF / openEuler / 昇腾生态论坛分享金融级推理实践。
+          </li>
+        </ul>
+
+        <div class="ppt-press-strip">
+          <div class="press-card">
+            <div class="press-meta">vLLM-Ascend 官方发布 · 2025–2026</div>
+            <div class="press-head">自定义算子大幅提升 LoRA 性能，双专家入选 Committer</div>
+            <div class="press-quote">官方 Release Notes 致谢招商银行 LoRA 内核贡献；@paulyu12（LoRA）与 @HF-001（KV Offload/投机推理）持续引领核心特性。</div>
+          </div>
+          <div class="press-card">
+            <div class="press-meta">CNCF / KubeCon China · 2026-09</div>
+            <div class="press-head">招行获 CNCF 最终用户案例大赛冠军</div>
+            <div class="press-quote">HAMi + K8s 统管近万张含昇腾在内的异构加速卡，平均利用率提至 60%+，百万 Token 推理成本降超 60%。</div>
+          </div>
+          <div class="press-card">
+            <div class="press-meta">openEuler Summit 2026 · 2026-11</div>
+            <div class="press-head">Agentic Infra 大会分享超节点底座实践</div>
+            <div class="press-quote">招行 AI Infra 团队受邀同台探讨操作系统、超节点拓扑感知调度与智能体推理底座协同。</div>
+          </div>
+          <div class="press-card">
+            <div class="press-meta">招商银行官方发布 · 2026年初</div>
+            <div class="press-head">金融大模型全栈自研获深圳金融创新奖一等奖</div>
+            <div class="press-quote">推进“AI First”战略，打通“基础设施—大模型—应用”全栈，在零售、风控、研发智能体等数百场景规模落地。</div>
+          </div>
+        </div>
+      `,
+      en: `
+        <div class="ppt-slide-header">
+          <h3 class="ppt-slide-title">China Merchants Bank × Ascend Inference Open-Source Ecosystem</h3>
+          <span class="ppt-slide-tag">Inference Open-Source Stack · Financial AI Infra Benchmark (As of 2026-12)</span>
+        </div>
+
+        <div class="ppt-block-title">Inference Framework &amp; Infra Ecosystem Co-Building</div>
+        <ul class="ppt-list">
+          <li>
+            <span class="ppt-kw">vLLM-Ascend</span>: Deep co-development of the Ascend inference engine, with <span class="ppt-red">two CMB-aligned contributors—Peng Yu (@paulyu12) and Kai Xiong (@HF-001)—elected official Committers</span>. @paulyu12 led Multi-LoRA, V1 engine, ACLGraph, and Qwen3/3.5 Dense &amp; MoE LoRA (26 merged PRs), <span class="ppt-red">contributing custom LoRA kernels credited in official vLLM-Ascend Release Notes</span>; @HF-001 architected native &amp; multi-tier KV Cache Offloading, batched async transfers, <span class="ppt-red">Decode KV writeback to Mooncake Store</span>, and DSpark adaptive verification (32 merged PRs).
+          </li>
+          <li>
+            <span class="ppt-kw">Mooncake &amp; KV Cache Acceleration</span>: Built end-to-end <span class="ppt-red">standalone SSD prefetch, batched array KV transfer</span>, and multi-tenant isolation across vLLM-Ascend and Mooncake, paired with <span class="ppt-red">DSv4 IndexCache cross-step reuse and [32, 64, 128] compressed blocksize hit-rate optimization</span> for long-context multi-turn inference.
+          </li>
+          <li>
+            <span class="ppt-kw">HAMi &amp; Cloud-Native Heterogeneous Scheduling</span>: Partnered with the CNCF Incubating project <span class="ppt-red">HAMi</span> on fine-grained Ascend vNPU slicing (down to 1 GB / 1%) and 3-tier topology-aware scheduling, unifying <span class="ppt-red">nearly 10,000 heterogeneous AI accelerators</span>, raising utilization from 35% to <span class="ppt-red">60%+</span>, and cutting <span class="ppt-red">per-1M-token inference cost by over 60%</span>.
+          </li>
+        </ul>
+
+        <div class="ppt-block-title">Ecosystem Keynotes &amp; Industry Awards</div>
+        <ul class="ppt-list">
+          <li>
+            <span class="ppt-kw">2026.09 KubeCon + CloudNativeCon China (Shanghai)</span>: Won the <span class="ppt-red">CNCF End User Case Study Award (Champion)</span> for large-scale cloud-native AI scheduling and unified training/inference.
+          </li>
+          <li>
+            <span class="ppt-kw">2026.11 Agentic Infra &amp; openEuler Summit 2026 (Beijing)</span>: CMB AI Infra architects shared production practices on supernode architectures and OS-level co-design for agentic inference.
+          </li>
+          <li>
+            <span class="ppt-kw">Early 2026 Shenzhen Financial Innovation Award &amp; Community Outreach</span>: Won <span class="ppt-red">First Prize</span> for full-stack self-developed financial LLM engineering; continuously sharing Ascend inference best practices across vLLM-Ascend, CNCF, and openEuler forums.
+          </li>
+        </ul>
+
+        <div class="ppt-press-strip">
+          <div class="press-card">
+            <div class="press-meta">vLLM-Ascend Release Notes · 2025–2026</div>
+            <div class="press-head">Custom LoRA Kernels &amp; Two Official Committers</div>
+            <div class="press-quote">Official release notes highlight CMB custom kernels boosting LoRA performance; @paulyu12 (LoRA) and @HF-001 (KV Offload/SpecDecode) drive core subsystems.</div>
+          </div>
+          <div class="press-card">
+            <div class="press-meta">CNCF / KubeCon China · Sep 2026</div>
+            <div class="press-head">Champion of CNCF End User Case Study Award</div>
+            <div class="press-quote">HAMi + K8s manages ~10K heterogeneous chips including Ascend NPUs, lifting utilization to 60%+ and slashing inference cost per 1M tokens by 60%+.</div>
+          </div>
+          <div class="press-card">
+            <div class="press-meta">openEuler Summit 2026 · Nov 2026</div>
+            <div class="press-head">Speaker at Agentic Infra &amp; openEuler Summit</div>
+            <div class="press-quote">CMB AI Infra team presented supernode topology-aware scheduling and operating system innovations for large-scale AI agents.</div>
+          </div>
+          <div class="press-card">
+            <div class="press-meta">CMB Official Release · Early 2026</div>
+            <div class="press-head">First Prize, Shenzhen Financial Innovation Award</div>
+            <div class="press-quote">Under CMB's "AI First" strategy, full-stack LLM infra supports hundreds of retail, risk, and DevAgent applications in production.</div>
+          </div>
+        </div>
+      `
+    };
+
+    function renderPptSlide() {
+      const t = I18N[state.lang];
+      document.getElementById("ppt-jump-link").textContent = t.pptJump;
+      document.getElementById("ppt-toolbar-title").textContent = t.pptToolbarTitle;
+      document.getElementById("ppt-print-btn").textContent = t.pptPrintBtn;
+      document.getElementById("ppt-slide-body").innerHTML = PPT_SLIDE_HTML[state.lang];
+    }
+
     function applyLang() {
       const t = I18N[state.lang];
       document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
@@ -809,6 +1129,7 @@
       renderCapSummary();
       renderFilters();
       renderTable();
+      renderPptSlide();
     }
 
     document.getElementById("lang-toggle").addEventListener("click", () => {
