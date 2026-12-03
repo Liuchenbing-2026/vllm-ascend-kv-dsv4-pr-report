@@ -244,6 +244,12 @@
       color: #1e293b;
       border: 1px solid #cbd5e1;
     }
+    .badge-spec {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      margin-left: 4px;
+    }
 
     a.pr-link {
       color: var(--primary);
@@ -446,6 +452,86 @@
       font-size: 11.5px;
       color: #475569;
       line-height: 1.45;
+      margin-bottom: 6px;
+    }
+    .press-thumb-wrap {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      margin-bottom: 8px;
+      cursor: zoom-in;
+    }
+    .press-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      transition: transform 0.18s ease;
+    }
+    .press-thumb-wrap:hover .press-thumb {
+      transform: scale(1.03);
+    }
+    .press-source-link {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .press-source-link:hover {
+      text-decoration: underline;
+    }
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.82);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open {
+      display: flex;
+    }
+    .lightbox-inner {
+      max-width: 1080px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .lightbox-bar {
+      padding: 10px 16px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .lightbox-close {
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .lightbox-img {
+      display: block;
+      width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+      background: #ffffff;
     }
     @media (max-width: 980px) {
       .ppt-press-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -468,8 +554,8 @@
   <div class="container">
     <header class="header">
       <div class="title-wrap">
-        <h1 id="page-title">SSD Prefetch / Decode KV / DSv4·GLM5·Qwen 已合入 PR 精炼总表</h1>
-        <p class="subtitle" id="page-subtitle">聚焦 SSD Prefetch · Decode KV 回存 · Blocksize 命中率 · IndexCache · DeepSeek / GLM5 / Qwen 核心适配与优化（已剔除文档类，仅保留 MERGED，共 27 条）</p>
+        <h1 id="page-title">PD 分离 · SSD Prefetch · Decode KV · DSv4/GLM5/Qwen 已合入 PR 精炼总表</h1>
+        <p class="subtitle" id="page-subtitle">聚焦 PD 分离 &amp; KV 传输/卸载 · SSD Prefetch · Decode KV 回存 · Blocksize 命中率 · IndexCache · DeepSeek / GLM5 / Qwen（仅 MERGED，共 36 条，支持一键筛选非投机推理）</p>
       </div>
       <div class="header-actions">
         <a class="nav-pill" id="ppt-jump-link" href="#cmb-ecosystem-ppt">招行开源生态 PPT ↓</a>
@@ -496,13 +582,16 @@
 
     <section class="section">
       <div class="detail-header">
-        <h2 class="detail-title" id="detail-title">二、已合入 PR 明细清单（27 条）</h2>
+        <h2 class="detail-title" id="detail-title">二、已合入 PR 明细清单（36 条）</h2>
       </div>
       <div class="toolbar">
         <div class="toolbar-row">
           <input id="search-input" class="search-input" type="text" placeholder="搜索 PR 编号、作者、作用或原标题..." />
-          <div class="filter-group" id="author-filters"></div>
+          <div class="filter-group" id="spec-filters"></div>
           <div class="count-info" id="filtered-count"></div>
+        </div>
+        <div class="toolbar-row">
+          <div class="filter-group" id="author-filters"></div>
         </div>
         <div class="toolbar-row">
           <div class="filter-group" id="cat-filters"></div>
@@ -532,83 +621,117 @@
     </section>
   </div>
 
+  <div class="lightbox" id="img-lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span id="lightbox-caption"></span>
+        <button type="button" class="lightbox-close" id="lightbox-close">ESC / 关闭</button>
+      </div>
+      <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    </div>
+  </div>
+
   <script>
     const I18N = {
       zh: {
-        pageTitle: "SSD Prefetch / Decode KV / DSv4·GLM5·Qwen 已合入 PR 精炼总表",
-        pageSubtitle: "聚焦 SSD Prefetch · Decode KV 回存 · Blocksize 命中率 · IndexCache · DeepSeek / GLM5 / Qwen 核心适配与优化（已剔除文档类，仅保留 MERGED，共 27 条）",
+        pageTitle: "PD 分离 · SSD Prefetch · Decode KV · DSv4/GLM5/Qwen 已合入 PR 精炼总表",
+        pageSubtitle: "聚焦 PD 分离 & KV 传输/卸载 · SSD Prefetch · Decode KV 回存 · Blocksize 命中率 · IndexCache · DeepSeek / GLM5 / Qwen（仅 MERGED，共 36 条，支持一键筛选非投机推理）",
         pptJump: "招行开源生态 PPT ↓",
         asOf: "仅 MERGED · 截至 2026-12-03",
         langBtn: "Switch to English",
         pptToolbarTitle: "三、单页汇报 PPT：招商银行 × 昇腾推理框架开源生态共建",
         pptPrintBtn: "打印 / 另存单页 PDF",
         capTitle: "一、整体总结与核心贡献概览",
-        capProse: "围绕昇腾 NPU（vllm-ascend + Mooncake）推理全链路关键瓶颈，团队累计合入 27 项核心 PR（其中 Liuchenbing-2026 主导合入 20 项、HF-001 合入 5 项、ckeyever 合入 2 项）：在 KV 存储与传输层打通了独立 Mooncake SSD 预取、Decode 阶段 KV 回存与批量同步传输接口，解决长文本显存容量与跨步复用问题；在 DeepSeek V4 / V4.1 方向首创 IndexCache 跨步索引复用、落地 [32, 64, 128] 多档 Blocksize 命中率提升与 DSpark 自适应验证；在 GLM5 / GLM5 Flash 与 Qwen3.5 / GDN 系列中攻克 d2t 词表精度崩溃、TopKV2 AICore 异常、宽验证窗口状态错位及 LoRA 运行时等核心问题，全面支撑高吞吐、高精度规模化部署。",
+        capProse: "围绕昇腾 NPU（vllm-ascend + Mooncake）推理全链路关键瓶颈，团队累计合入 36 项核心 PR（Liuchenbing-2026 合入 20 项、HF-001 合入 8 项、ckeyever 合入 6 项、lhecust721 合入 2 项）：在 PD 分离与 KV 存储传输层打通了 DP 端点隔离、TP 错配传输接线、多租户隔离、MLA/Indexer TP 复制、共享 mmap 锁页、多级 KV Offloading、aclrtMemcpyBatchAsync 批量卸载、独立 Mooncake SSD 预取及 Decode KV 回存；在 DeepSeek V4 / V4.1 方向首创 IndexCache 跨步复用、落地 [32, 64, 128] Blocksize 命中率优化与 DSpark 自适应验证；在 GLM5 与 Qwen3.5 / GDN 中攻克投机精度、AICore 异常及 LoRA 运行时问题，支持一键切换查看“仅非投机推理（27 条）”。",
         capHeaders: ["核心方向", "关键技术贡献与业务价值", "合入 PR 数", "主要贡献者"],
         capTotalLabel: "合计",
-        capTotalValue: "覆盖 KV 缓存分级、IndexCache / Blocksize 命中率优化与 DeepSeek / GLM5 / Qwen 三大主力模型核心问题闭环",
-        capTotalAuthors: "Liuchenbing-2026 (20) · HF-001 (5) · ckeyever (2)",
-        detailTitle: "二、已合入 PR 明细清单（27 条）",
+        capTotalValue: "覆盖 PD 分离/KV 分级卸载、IndexCache/Blocksize 命中率与 DeepSeek / GLM5 / Qwen 核心问题闭环（含非投机 27 条 + 投机 9 条）",
+        capTotalAuthors: "Liuchenbing-2026 (20) · HF-001 (8) · ckeyever (6) · lhecust721 (2)",
+        detailTitle: "二、已合入 PR 明细清单（36 条）",
         searchPlaceholder: "搜索 PR 编号、作者、作用或原标题...",
         emptyState: "没有匹配当前筛选条件的已合入 PR。",
         showingCount: (n, total) => `当前显示 ${n} / ${total} 条已合入 PR`,
         prHeaders: ["方向", "PR 链接", "状态", "作者", "合入日期", "一句话作用 & 原标题"],
+        specTag: "投机推理",
+        specLabels: {
+          all: "全部类型 (36)",
+          non_spec: "仅非投机推理 (27)",
+          spec: "仅投机推理 / DSpark / DFlash (9)"
+        },
         authorLabels: {
-          all: "全部作者 (27)",
+          all: "全部作者 (36)",
           "Liuchenbing-2026": "Liuchenbing-2026 (20)",
-          "HF-001": "HF-001 (5)",
-          ckeyever: "ckeyever (2)"
+          "HF-001": "HF-001 (8)",
+          ckeyever: "ckeyever (6)",
+          lhecust721: "lhecust721 (2)"
         },
         catLabels: {
-          all: "全部方向 (27)",
+          all: "全部方向 (36)",
+          pd_kv: "PD 分离 & KV 传输/卸载 (11)",
           ssd_prefetch: "SSD Prefetch (2)",
           decode_kv: "Decode KV 回存 (1)",
           blocksize: "Blocksize & 命中率 (3)",
           indexcache: "IndexCache (1)",
-          dsv4_adapt: "DeepSeek / DSv4 & V4.1 (7)",
+          dsv4_adapt: "DeepSeek / DSv4 & V4.1 (6)",
           glm5: "GLM5 / Flash 精度与适配 (5)",
-          qwen_recent: "Qwen3.5 / GDN & 核心优化 (8)"
+          qwen_recent: "Qwen3.5 / GDN & 核心优化 (7)"
         }
       },
       en: {
-        pageTitle: "Merged PR Table: SSD Prefetch, Decode KV & DSv4 / GLM5 / Qwen",
-        pageSubtitle: "Covers SSD Prefetch, Decode KV Writeback, Blocksize & Hit Rate, IndexCache, DeepSeek/GLM5/Qwen adaptations & core fixes (docs excluded, 27 MERGED PRs total)",
+        pageTitle: "Merged PR Table: PD Disaggregation, SSD Prefetch, Decode KV & DSv4/GLM5/Qwen",
+        pageSubtitle: "Covers PD Disaggregation & KV Transfer/Offload, SSD Prefetch, Decode KV Writeback, Blocksize & Hit Rate, IndexCache, DeepSeek/GLM5/Qwen (36 MERGED PRs, with Non-SpecDecode filter)",
         pptJump: "CMB Ecosystem Slide ↓",
         asOf: "MERGED Only · As of 2026-12-03",
         langBtn: "切换中文",
         pptToolbarTitle: "3. 1-Page Executive Slide: China Merchants Bank × Ascend Inference Open-Source Ecosystem",
         pptPrintBtn: "Print / Save Slide PDF",
         capTitle: "1. Executive Summary & Contribution Overview",
-        capProse: "Across the core Ascend NPU inference stack (vllm-ascend + Mooncake), the team has landed 27 production PRs (20 by Liuchenbing-2026, 5 by HF-001, and 2 by ckeyever): enabling standalone Mooncake SSD prefetch, Decode-phase KV writeback, and batched array KV transfer for long-context reuse; pioneering DSv4 IndexCache reuse, multi-granularity [32, 64, 128] blocksize prefix hit-rate optimization, and DSpark adaptive verification for DeepSeek V4/V4.1; and resolving critical accuracy and runtime bottlenecks across GLM5/GLM5 Flash and Qwen3.5/GDN.",
+        capProse: "Across the core Ascend NPU inference stack (vllm-ascend + Mooncake), the team landed 36 production PRs (20 by Liuchenbing-2026, 8 by HF-001, 6 by ckeyever, 2 by lhecust721): delivering PD disaggregation & KV transfer/offload (DP endpoint isolation, TP-mismatch wiring, Mooncake tenant ID, MLA/indexer TP replication, pinned mmap, multi-tier offload, aclrtMemcpyBatchAsync, standalone SSD prefetch, and Decode KV writeback); pioneering DSv4 IndexCache reuse and [32, 64, 128] blocksize hit-rate optimization; and resolving GLM5 & Qwen3.5/GDN accuracy and runtime bugs, with a one-click filter for Non-SpecDecode PRs (27).",
         capHeaders: ["Core Area", "Key Contributions & Value", "Merged PRs", "Contributors"],
         capTotalLabel: "Total",
-        capTotalValue: "End-to-end coverage across KV tiering, IndexCache/Blocksize hit rate, and DeepSeek / GLM5 / Qwen core adaptations",
-        capTotalAuthors: "Liuchenbing-2026 (20) · HF-001 (5) · ckeyever (2)",
-        detailTitle: "2. Merged PR Detail List (27)",
+        capTotalValue: "End-to-end coverage across PD disaggregation/KV offload, IndexCache/Blocksize, and DeepSeek/GLM5/Qwen (27 Non-SpecDecode + 9 SpecDecode)",
+        capTotalAuthors: "Liuchenbing-2026 (20) · HF-001 (8) · ckeyever (6) · lhecust721 (2)",
+        detailTitle: "2. Merged PR Detail List (36)",
         searchPlaceholder: "Search PR #, author, summary, or original title...",
         emptyState: "No merged PRs match the current filters.",
         showingCount: (n, total) => `Showing ${n} of ${total} merged PRs`,
         prHeaders: ["Topic", "PR Link", "Status", "Author", "Merged Date", "One-Sentence Summary & Original Title"],
+        specTag: "SpecDecode",
+        specLabels: {
+          all: "All Types (36)",
+          non_spec: "Non-SpecDecode Only (27)",
+          spec: "SpecDecode / DSpark / DFlash Only (9)"
+        },
         authorLabels: {
-          all: "All Authors (27)",
+          all: "All Authors (36)",
           "Liuchenbing-2026": "Liuchenbing-2026 (20)",
-          "HF-001": "HF-001 (5)",
-          ckeyever: "ckeyever (2)"
+          "HF-001": "HF-001 (8)",
+          ckeyever: "ckeyever (6)",
+          lhecust721: "lhecust721 (2)"
         },
         catLabels: {
-          all: "All Topics (27)",
+          all: "All Topics (36)",
+          pd_kv: "PD Disagg & KV Transfer/Offload (11)",
           ssd_prefetch: "SSD Prefetch (2)",
           decode_kv: "Decode KV Writeback (1)",
           blocksize: "Blocksize & Hit Rate (3)",
           indexcache: "IndexCache (1)",
-          dsv4_adapt: "DeepSeek / DSv4 & V4.1 (7)",
+          dsv4_adapt: "DeepSeek / DSv4 & V4.1 (6)",
           glm5: "GLM5 / Flash Accuracy & Adapt (5)",
-          qwen_recent: "Qwen3.5 / GDN & Core Fixes (8)"
+          qwen_recent: "Qwen3.5 / GDN & Core Fixes (7)"
         }
       }
     };
 
     const CONTRIB_SUMMARY = [
+      {
+        area_zh: "PD 分离与 KV 传输/卸载底座",
+        area_en: "PD Disaggregation & KV Transfer/Offload",
+        val_zh: "打通 DP 端点隔离、TP 错配接线、Mooncake 批量传输与多租户、MLA/Indexer TP 复制、mmap 锁页及多级异步 KV Offload。",
+        val_en: "Delivers DP endpoint isolation, TP-mismatch wiring, batched Mooncake transfer, tenant ID, MLA/indexer TP replication, pinned mmap, and multi-tier offload.",
+        count: 11,
+        authors: "ckeyever (4) · HF-001 (3) · Liuchenbing-2026 (2) · lhecust721 (2)"
+      },
       {
         area_zh: "KV 缓存分级加速（SSD Prefetch & Decode KV 回存）",
         area_en: "KV Cache Tiering (SSD Prefetch & Decode KV Writeback)",
@@ -628,10 +751,10 @@
       {
         area_zh: "DeepSeek / DSv4 & V4.1 核心适配",
         area_en: "DeepSeek / DSv4 & V4.1 Core Adaptation",
-        val_zh: "落地 DSA 准入边界看护、KVOffload 注册对齐、ModelSlim 重载内存释放、FusedMoE 重叠优化及 DSpark 自适应验证。",
-        val_en: "Lands DSA admission bounds, KVOffload registration alignment, ModelSlim memory cleanup, FusedMoE overlap, and DSpark adaptive verify.",
-        count: 7,
-        authors: "Liuchenbing-2026 (4) · HF-001 (3)"
+        val_zh: "落地 DSA 准入边界看护、ModelSlim 重载内存释放、FusedMoE 共享专家重叠优化及 DSpark 自适应验证。",
+        val_en: "Lands DSA admission bounds, ModelSlim memory cleanup, FusedMoE shared-expert overlap, and DSpark adaptive verification.",
+        count: 6,
+        authors: "Liuchenbing-2026 (3) · HF-001 (3)"
       },
       {
         area_zh: "GLM5 / GLM5 Flash 精度修复与算子打通",
@@ -642,19 +765,109 @@
         authors: "Liuchenbing-2026 (5)"
       },
       {
-        area_zh: "Qwen3.5 / GDN 适配与核心调度/传输优化",
-        area_en: "Qwen3.5 / GDN Adaptation & Core Scheduler/Transfer Fixes",
-        val_zh: "完成 Qwen3.5 LoRA 与 GDN 宽验证窗口/MAX_MTP=16 修复，以及 Mooncake 批量传输、DFlash2 卷积排布与 DyntraLB 调度修复。",
-        val_en: "Covers Qwen3.5 LoRA, GDN wide verify windows & MAX_MTP=16, batched Mooncake transfer, DFlash2 conv layout, and DyntraLB scheduling.",
-        count: 8,
-        authors: "Liuchenbing-2026 (8)"
+        area_zh: "Qwen3.5 / GDN 适配与核心调度/模型优化",
+        area_en: "Qwen3.5 / GDN Adaptation & Core Scheduler/Model Fixes",
+        val_zh: "完成 Qwen3.5 LoRA 与 GDN 宽验证窗口/MAX_MTP=16 修复，以及 DFlash2 卷积排布、Encoder 统计继承与 DyntraLB 调度修复。",
+        val_en: "Covers Qwen3.5 LoRA, GDN wide verify windows & MAX_MTP=16, DFlash2 conv layout, encoder stats inheritance, and DyntraLB scheduling.",
+        count: 7,
+        authors: "Liuchenbing-2026 (7)"
       }
     ];
 
     const PRS = [
+      // 0. PD Disaggregation & KV Transfer / Offload (11)
+      {
+        cat: "pd_kv", isSpec: false, repo: "vllm-project/vllm-ascend", num: "23091",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/23091",
+        author: "Liuchenbing-2026", merged: "2026-12-01",
+        title: "[Performance][KV Transfer] Use Mooncake batch_transfer_sync_*_arrays with legacy fallback",
+        zh: "采用 Mooncake 批量同步数组传输接口（带旧版兼容回退），显著降低 PD 分离与混合架构 KV 传输开销。",
+        en: "Uses Mooncake batch_transfer_sync_*_arrays with legacy fallback to reduce PD and hybrid KV transfer overhead."
+      },
+      {
+        cat: "pd_kv", isSpec: false, repo: "vllm-project/vllm-ascend", num: "21101",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/21101",
+        author: "ckeyever", merged: "2026-11-17",
+        title: "[Performance] Pin shared KV mmap and parallelize startup population",
+        zh: "对共享 KV mmap 区域锁页并并行化启动预填充，加速 PD/KV Pool 启动初始化与传输效率。",
+        en: "Pins shared KV mmap memory and parallelizes startup population to accelerate KV pool initialization."
+      },
+      {
+        cat: "pd_kv", isSpec: false, repo: "vllm-project/vllm-ascend", num: "14421",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/14421",
+        author: "Liuchenbing-2026", merged: "2026-11-05",
+        title: "[BugFix][KVOffload] Align native cache registration with offloading group selection",
+        zh: "对齐原生 KV Cache 注册与卸载分组选择，修复 DeepSeek/混合架构在 KVOffload 下的注册错位。",
+        en: "Aligns native KV cache registration with offloading group selection for DeepSeek and hybrid models."
+      },
+      {
+        cat: "pd_kv", isSpec: false, repo: "vllm-project/vllm-ascend", num: "20766",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/20766",
+        author: "ckeyever", merged: "2026-11-05",
+        title: "[BugFix] Declare TP replication for MLA and sparse indexer caches",
+        zh: "显式声明 MLA 与稀疏 Indexer 缓存在 TP 维度的复制属性，保障多卡 PD 传输与 KV 卸载一致性。",
+        en: "Declares TP replication for MLA and sparse indexer caches to keep multi-rank PD transfer and KV offload consistent."
+      },
+      {
+        cat: "pd_kv", isSpec: false, repo: "vllm-project/vllm-ascend", num: "19744",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/19744",
+        author: "ckeyever", merged: "2026-10-27",
+        title: "[BugFix][KV Transfer] Isolate dense DP replica endpoints",
+        zh: "在 PD 分离与 KV Transfer 中隔离稠密模型多 DP 副本的传输端点，消除跨副本通信串扰。",
+        en: "Isolates dense DP replica endpoints in PD KV Transfer to eliminate cross-replica collisions."
+      },
+      {
+        cat: "pd_kv", isSpec: false, repo: "vllm-project/vllm-ascend", num: "19167",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/19167",
+        author: "ckeyever", merged: "2026-10-21",
+        title: "[BugFix][KV Pool] Log actual Mooncake SSD directories and cover multi-DP startup",
+        zh: "记录真实的 Mooncake SSD 存储目录并补齐多 DP 启动校验与测试覆盖。",
+        en: "Logs actual Mooncake SSD directories and covers multi-DP startup validation."
+      },
+      {
+        cat: "pd_kv", isSpec: false, repo: "vllm-project/vllm-ascend", num: "15835",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/15835",
+        author: "lhecust721", merged: "2026-09-09",
+        title: "[BugFix][KV Pool] Restore TP-mismatch transfer wiring for AscendStoreConnector",
+        zh: "修复 PD 分离 P/D 两侧 TP 度不一致时 AscendStoreConnector 的 KV 传输接线并合入 vllm-ascend。",
+        en: "Restores TP-mismatch KV transfer wiring in AscendStoreConnector for heterogeneous P/D deployments."
+      },
+      {
+        cat: "pd_kv", isSpec: false, repo: "vllm-project/vllm-ascend", num: "10575",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/10575",
+        author: "HF-001", merged: "2026-09-08",
+        title: "[Feature] Add multi-tier KV cache offloading framework",
+        zh: "搭建昇腾多级 KV Cache 卸载框架（HBM/CPU/Mooncake），支撑大规模 PD 共享与分层存储。",
+        en: "Introduces the multi-tier KV cache offloading framework on Ascend for HBM/CPU/Mooncake tiering."
+      },
+      {
+        cat: "pd_kv", isSpec: false, repo: "vllm-project/vllm-ascend", num: "14823",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/14823",
+        author: "lhecust721", merged: "2026-08-25",
+        title: "[Feature][KV Pool] Add Mooncake tenant ID support",
+        zh: "在 KV Pool 中为 Mooncake 接入租户 ID（tenant_id）隔离支持，满足多业务共享缓存隔离。",
+        en: "Adds Mooncake tenant ID isolation support to the KV Pool connector."
+      },
+      {
+        cat: "pd_kv", isSpec: false, repo: "vllm-project/vllm-ascend", num: "7819",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/7819",
+        author: "HF-001", merged: "2026-04-21",
+        title: "[Performance]Batch kvcache offloading via aclrtMemcpyBatchAsync",
+        zh: "使用 CANN aclrtMemcpyBatchAsync 批量异步拷贝加速 KV Cache 卸载，降低调度拷贝开销。",
+        en: "Accelerates KV cache offloading with batched asynchronous copies via aclrtMemcpyBatchAsync."
+      },
+      {
+        cat: "pd_kv", isSpec: false, repo: "vllm-project/vllm-ascend", num: "3433",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/3433",
+        author: "HF-001", merged: "2025-10-22",
+        title: "[Feat] add native kvcache offload",
+        zh: "在 vllm-ascend 落地原生 KV Cache Offload 能力，奠定全系列 Host/SSD KV 卸载底座。",
+        en: "Lands native KV cache offloading in vllm-ascend as the foundation for host/tier offload."
+      },
+
       // 1. SSD Prefetch (2)
       {
-        cat: "ssd_prefetch", repo: "vllm-project/vllm-ascend", num: "22197",
+        cat: "ssd_prefetch", isSpec: false, repo: "vllm-project/vllm-ascend", num: "22197",
         url: "https://github.com/vllm-project/vllm-ascend/pull/22197",
         author: "ckeyever", merged: "2026-12-02",
         title: "[BugFix][KV Pool] Enable SSD prefetch for standalone Mooncake storage",
@@ -662,7 +875,7 @@
         en: "Enables and fixes the SSD prefetch path for standalone Mooncake storage in vllm-ascend."
       },
       {
-        cat: "ssd_prefetch", repo: "kvcache-ai/Mooncake", num: "5598",
+        cat: "ssd_prefetch", isSpec: false, repo: "kvcache-ai/Mooncake", num: "5598",
         url: "https://github.com/kvcache-ai/Mooncake/pull/5598",
         author: "ckeyever", merged: "2026-11-24",
         title: "[Store] Enable SSD prefetch for standalone mooncake_client",
@@ -672,7 +885,7 @@
 
       // 2. Decode KV Writeback (1)
       {
-        cat: "decode_kv", repo: "vllm-project/vllm-ascend", num: "14455",
+        cat: "decode_kv", isSpec: false, repo: "vllm-project/vllm-ascend", num: "14455",
         url: "https://github.com/vllm-project/vllm-ascend/pull/14455",
         author: "HF-001", merged: "2026-10-13",
         title: "[Feature] Add decode offloading to Mooncake Store consumers",
@@ -682,7 +895,7 @@
 
       // 3. Blocksize & Hit Rate (3)
       {
-        cat: "blocksize", repo: "vllm-project/vllm-ascend", num: "13330",
+        cat: "blocksize", isSpec: false, repo: "vllm-project/vllm-ascend", num: "13330",
         url: "https://github.com/vllm-project/vllm-ascend/pull/13330",
         author: "Liuchenbing-2026", merged: "2026-08-02",
         title: "[v0.25.1rc][BugFix] Fix compressed prefix-cache hit length accounting",
@@ -690,7 +903,7 @@
         en: "Fixes compressed prefix-cache hit length accounting in vllm-ascend."
       },
       {
-        cat: "blocksize", repo: "vllm-project/vllm-ascend", num: "11107",
+        cat: "blocksize", isSpec: false, repo: "vllm-project/vllm-ascend", num: "11107",
         url: "https://github.com/vllm-project/vllm-ascend/pull/11107",
         author: "HF-001", merged: "2026-07-01",
         title: "[Performance] DSV4 prefix cache hit rate optimize",
@@ -698,7 +911,7 @@
         en: "Optimizes DSv4 prefix cache hit rate and matching strategy to reduce unnecessary cache misses."
       },
       {
-        cat: "blocksize", repo: "vllm-project/vllm-ascend", num: "10354",
+        cat: "blocksize", isSpec: false, repo: "vllm-project/vllm-ascend", num: "10354",
         url: "https://github.com/vllm-project/vllm-ascend/pull/10354",
         author: "Liuchenbing-2026", merged: "2026-06-12",
         title: "[Feature][DSv4] Support compressor block size [32,64,128] to improve automatic prefix cache hit rate",
@@ -708,7 +921,7 @@
 
       // 4. IndexCache (1)
       {
-        cat: "indexcache", repo: "vllm-project/vllm-ascend", num: "9390",
+        cat: "indexcache", isSpec: false, repo: "vllm-project/vllm-ascend", num: "9390",
         url: "https://github.com/vllm-project/vllm-ascend/pull/9390",
         author: "Liuchenbing-2026", merged: "2026-05-25",
         title: "[Feature] IndexCache: reuse topk_indices across decode steps for DSA models (DeepSeek V4)",
@@ -716,9 +929,9 @@
         en: "Introduces IndexCache for DSv4 DSA models to reuse topk_indices across decode steps and skip redundant indexer compute."
       },
 
-      // 5. DeepSeek / DSv4 & V4.1 Adaptation (7)
+      // 5. DeepSeek / DSv4 & V4.1 Adaptation (6)
       {
-        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "24178",
+        cat: "dsv4_adapt", isSpec: true, repo: "vllm-project/vllm-ascend", num: "24178",
         url: "https://github.com/vllm-project/vllm-ascend/pull/24178",
         author: "HF-001", merged: "2026-12-02",
         title: "[Doc] Document DSpark adaptive verification and ACL Graph for DeepSeek-V4.1-Flash",
@@ -726,7 +939,7 @@
         en: "Documents DSpark adaptive verification and ACL Graph usage for DeepSeek-V4.1-Flash."
       },
       {
-        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "21137",
+        cat: "dsv4_adapt", isSpec: true, repo: "vllm-project/vllm-ascend", num: "21137",
         url: "https://github.com/vllm-project/vllm-ascend/pull/21137",
         author: "HF-001", merged: "2026-11-19",
         title: "[Feature] add Dspark adaptive verification for Deepseek-v4.1",
@@ -734,7 +947,7 @@
         en: "Adds DSpark adaptive verification for DeepSeek V4.1 speculative decoding."
       },
       {
-        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "22122",
+        cat: "dsv4_adapt", isSpec: true, repo: "vllm-project/vllm-ascend", num: "22122",
         url: "https://github.com/vllm-project/vllm-ascend/pull/22122",
         author: "HF-001", merged: "2026-11-17",
         title: "[Bugfix] Correct DeepSeek V4.1 DSpark auxiliary layer capture",
@@ -742,15 +955,7 @@
         en: "Fixes auxiliary layer capture for DeepSeek V4.1 DSpark under graph execution."
       },
       {
-        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "14421",
-        url: "https://github.com/vllm-project/vllm-ascend/pull/14421",
-        author: "Liuchenbing-2026", merged: "2026-11-05",
-        title: "[BugFix][KVOffload] Align native cache registration with offloading group selection",
-        zh: "对齐原生 KV Cache 注册与卸载分组选择，修复 DeepSeek/混合架构在 KVOffload 下的注册错位。",
-        en: "Aligns native KV cache registration with offloading group selection for DeepSeek and hybrid models."
-      },
-      {
-        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "17344",
+        cat: "dsv4_adapt", isSpec: false, repo: "vllm-project/vllm-ascend", num: "17344",
         url: "https://github.com/vllm-project/vllm-ascend/pull/17344",
         author: "Liuchenbing-2026", merged: "2026-10-30",
         title: "[BugFix][Quantization] Release ModelSlim MoE reload metadata references",
@@ -758,7 +963,7 @@
         en: "Releases stale ModelSlim MoE reload metadata references to avoid device memory retention."
       },
       {
-        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "9548",
+        cat: "dsv4_adapt", isSpec: false, repo: "vllm-project/vllm-ascend", num: "9548",
         url: "https://github.com/vllm-project/vllm-ascend/pull/9548",
         author: "Liuchenbing-2026", merged: "2026-05-26",
         title: "[BugFix] Cap DSv4 DSA admission to startup pool-sizing bound",
@@ -766,7 +971,7 @@
         en: "Caps DSv4 DSA request admission to the startup KV pool sizing bound to prevent runtime overflows."
       },
       {
-        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "9413",
+        cat: "dsv4_adapt", isSpec: false, repo: "vllm-project/vllm-ascend", num: "9413",
         url: "https://github.com/vllm-project/vllm-ascend/pull/9413",
         author: "Liuchenbing-2026", merged: "2026-05-25",
         title: "[Performance] Optimize shared expert overlap timing in FusedMoE",
@@ -776,7 +981,7 @@
 
       // 6. GLM5 / GLM5 Flash Accuracy & Adaptation (5)
       {
-        cat: "glm5", repo: "vllm-project/vllm-ascend", num: "16595",
+        cat: "glm5", isSpec: false, repo: "vllm-project/vllm-ascend", num: "16595",
         url: "https://github.com/vllm-project/vllm-ascend/pull/16595",
         author: "Liuchenbing-2026", merged: "2026-09-18",
         title: "[BugFix] Avoid TopKV2 aicore VEC error (507035) in GLM5 Next lightning indexer",
@@ -784,7 +989,7 @@
         en: "Fixes the TopKV2 AICore VEC error (507035) in the GLM5 Next lightning indexer."
       },
       {
-        cat: "glm5", repo: "vllm-project/vllm-ascend", num: "12262",
+        cat: "glm5", isSpec: true, repo: "vllm-project/vllm-ascend", num: "12262",
         url: "https://github.com/vllm-project/vllm-ascend/pull/12262",
         author: "Liuchenbing-2026", merged: "2026-07-24",
         title: "[BugFix][GLM-5.2][SpecDecode] Fix DSpark W8A8 eager acceptance",
@@ -792,7 +997,7 @@
         en: "Fixes DSpark W8A8 eager-mode speculative acceptance accuracy for GLM-5.2."
       },
       {
-        cat: "glm5", repo: "vllm-project/vllm-ascend", num: "9795",
+        cat: "glm5", isSpec: true, repo: "vllm-project/vllm-ascend", num: "9795",
         url: "https://github.com/vllm-project/vllm-ascend/pull/9795",
         author: "Liuchenbing-2026", merged: "2026-06-03",
         title: "[BugFix][SpecDecode] Keep draft lm_head for DFlash with reduced (d2t) vocab",
@@ -800,7 +1005,7 @@
         en: "Keeps the draft lm_head when DFlash (GLM5 Flash) uses a reduced d2t vocabulary, fixing acceptance accuracy."
       },
       {
-        cat: "glm5", repo: "vllm-project/vllm-ascend", num: "6902",
+        cat: "glm5", isSpec: false, repo: "vllm-project/vllm-ascend", num: "6902",
         url: "https://github.com/vllm-project/vllm-ascend/pull/6902",
         author: "Liuchenbing-2026", merged: "2026-03-09",
         title: "[feat] parameterize hardcoded MLA dimensions to support GLM5-W8A8",
@@ -808,7 +1013,7 @@
         en: "Parameterizes hardcoded MLA dimensions to support GLM5-W8A8."
       },
       {
-        cat: "glm5", repo: "vllm-project/vllm-ascend", num: "6928",
+        cat: "glm5", isSpec: false, repo: "vllm-project/vllm-ascend", num: "6928",
         url: "https://github.com/vllm-project/vllm-ascend/pull/6928",
         author: "Liuchenbing-2026", merged: "2026-03-05",
         title: "[BugFix] Fix muls_add fusion not working for GLM5 models",
@@ -816,9 +1021,9 @@
         en: "Fixes muls_add fusion not taking effect on GLM5 models."
       },
 
-      // 7. Qwen3.5 / GDN & Core Fixes (8)
+      // 7. Qwen3.5 / GDN & Core Fixes (7)
       {
-        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "23675",
+        cat: "qwen_recent", isSpec: false, repo: "vllm-project/vllm-ascend", num: "23675",
         url: "https://github.com/vllm-project/vllm-ascend/pull/23675",
         author: "Liuchenbing-2026", merged: "2026-12-02",
         title: "[BugFix][Scheduler] Evict worker request slot on DyntraLB pause",
@@ -826,15 +1031,7 @@
         en: "Evicts worker request slots upon DyntraLB pause to prevent stale scheduler state."
       },
       {
-        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "23091",
-        url: "https://github.com/vllm-project/vllm-ascend/pull/23091",
-        author: "Liuchenbing-2026", merged: "2026-12-01",
-        title: "[Performance][KV Transfer] Use Mooncake batch_transfer_sync_*_arrays with legacy fallback",
-        zh: "采用 Mooncake 批量同步数组传输接口（带旧版兼容回退），降低 DeepSeek/混合架构 KV 传输开销。",
-        en: "Uses Mooncake batch_transfer_sync_*_arrays with legacy fallback to reduce KV transfer overhead."
-      },
-      {
-        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "23193",
+        cat: "qwen_recent", isSpec: true, repo: "vllm-project/vllm-ascend", num: "23193",
         url: "https://github.com/vllm-project/vllm-ascend/pull/23193",
         author: "Liuchenbing-2026", merged: "2026-12-01",
         title: "[BugFix] Fix DFlash2 grouped conv block_size for anchor-first query layout",
@@ -842,7 +1039,7 @@
         en: "Fixes DFlash2 grouped conv block_size under anchor-first query layout."
       },
       {
-        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "23406",
+        cat: "qwen_recent", isSpec: false, repo: "vllm-project/vllm-ascend", num: "23406",
         url: "https://github.com/vllm-project/vllm-ascend/pull/23406",
         author: "Liuchenbing-2026", merged: "2026-11-30",
         title: "[BugFix][Worker] Inherit GPUWorker.get_encoder_timing_stats on Ascend",
@@ -850,7 +1047,7 @@
         en: "Inherits GPUWorker.get_encoder_timing_stats on Ascend to fix missing timing stats."
       },
       {
-        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "22804",
+        cat: "qwen_recent", isSpec: true, repo: "vllm-project/vllm-ascend", num: "22804",
         url: "https://github.com/vllm-project/vllm-ascend/pull/22804",
         author: "Liuchenbing-2026", merged: "2026-11-27",
         title: "[Refactor][SpecDecode] Align MRV2 init_speculator dispatch with upstream vLLM",
@@ -858,7 +1055,7 @@
         en: "Aligns MRV2 init_speculator dispatch with upstream vLLM across speculative drafters."
       },
       {
-        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "16292",
+        cat: "qwen_recent", isSpec: true, repo: "vllm-project/vllm-ascend", num: "16292",
         url: "https://github.com/vllm-project/vllm-ascend/pull/16292",
         author: "Liuchenbing-2026", merged: "2026-11-09",
         title: "[BugFix][SpecDecode] Handle wide GDN verify windows with correct sequence state",
@@ -866,7 +1063,7 @@
         en: "Fixes GDN verify window sequence state handling for Qwen3.5/3.8 in vllm-ascend."
       },
       {
-        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "14228",
+        cat: "qwen_recent", isSpec: false, repo: "vllm-project/vllm-ascend", num: "14228",
         url: "https://github.com/vllm-project/vllm-ascend/pull/14228",
         author: "Liuchenbing-2026", merged: "2026-08-15",
         title: "[v0.26.0rc][Bugfix][LoRA][Qwen3.5] Backport dense LoRA runtime fixes from #11940",
@@ -874,7 +1071,7 @@
         en: "Fixes Qwen3.5 dense LoRA runtime issues in vllm-ascend."
       },
       {
-        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "11236",
+        cat: "qwen_recent", isSpec: true, repo: "vllm-project/vllm-ascend", num: "11236",
         url: "https://github.com/vllm-project/vllm-ascend/pull/11236",
         author: "Liuchenbing-2026", merged: "2026-07-06",
         title: "[Feature][Ops] Increase MAX_MTP from 8 to 16 for recurrent_gated_delta_rule",
@@ -885,6 +1082,7 @@
 
     let state = {
       lang: "zh",
+      spec: "all",
       author: "all",
       cat: "all",
       query: ""
@@ -912,8 +1110,9 @@
           </button>
         `).join("");
       };
-      makeGroup("author-filters", ["all", "Liuchenbing-2026", "HF-001", "ckeyever"], t.authorLabels, "author");
-      makeGroup("cat-filters", ["all", "ssd_prefetch", "decode_kv", "blocksize", "indexcache", "dsv4_adapt", "glm5", "qwen_recent"], t.catLabels, "cat");
+      makeGroup("spec-filters", ["all", "non_spec", "spec"], t.specLabels, "spec");
+      makeGroup("author-filters", ["all", "Liuchenbing-2026", "HF-001", "ckeyever", "lhecust721"], t.authorLabels, "author");
+      makeGroup("cat-filters", ["all", "pd_kv", "ssd_prefetch", "decode_kv", "blocksize", "indexcache", "dsv4_adapt", "glm5", "qwen_recent"], t.catLabels, "cat");
 
       document.querySelectorAll(".pill").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -931,6 +1130,8 @@
 
       const q = state.query.trim().toLowerCase();
       const filtered = PRS.filter(p => {
+        if (state.spec === "non_spec" && p.isSpec) return false;
+        if (state.spec === "spec" && !p.isSpec) return false;
         if (state.author !== "all" && p.author !== state.author) return false;
         if (state.cat !== "all" && p.cat !== state.cat) return false;
         if (!q) return true;
@@ -953,9 +1154,10 @@
       tbody.innerHTML = filtered.map(p => {
         const summary = state.lang === "zh" ? p.zh : p.en;
         const catText = t.catLabels[p.cat].replace(/\s*\(\d+\)$/, "");
+        const specBadge = p.isSpec ? `<span class="badge badge-spec">${escapeHtml(t.specTag)}</span>` : "";
         return `
           <tr>
-            <td><span class="badge badge-cat">${escapeHtml(catText)}</span></td>
+            <td><span class="badge badge-cat">${escapeHtml(catText)}</span>${specBadge}</td>
             <td style="white-space:nowrap;">
               <a class="pr-link" href="${p.url}" target="_blank" rel="noopener">${escapeHtml(shortRepo(p.repo))}#${escapeHtml(p.num)}</a>
             </td>
@@ -1032,24 +1234,40 @@
 
         <div class="ppt-press-strip">
           <div class="press-card">
-            <div class="press-meta">vLLM-Ascend 官方发布 · 2025–2026</div>
-            <div class="press-head">自定义算子大幅提升 LoRA 性能，双专家入选 Committer</div>
-            <div class="press-quote">官方 Release Notes 致谢招商银行 LoRA 内核贡献；@paulyu12（LoRA）与 @HF-001（KV Offload/投机推理）持续引领核心特性。</div>
+            <a class="press-thumb-wrap" data-shot="assets/shot-vllm-committers.png" data-caption="vLLM-Ascend 官方 Committers 榜（Peng Yu @paulyu12 / Kai Xiong @HF-001）">
+              <img class="press-thumb" src="assets/shot-vllm-committers.png" alt="vLLM-Ascend Official Committers" />
+            </a>
+            <div class="press-meta">vLLM-Ascend 官方社区 · 2025–2026</div>
+            <div class="press-head">双专家入选官方 Committer</div>
+            <div class="press-quote">Peng Yu（@paulyu12）与 Kai Xiong（@HF-001）分别主导 LoRA 与 KV Offload/投机推理核心特性。</div>
+            <a class="press-source-link" href="https://github.com/vllm-project/vllm-ascend/blob/main/docs/source/community/contributors.md" target="_blank" rel="noopener">查看官方原文 ↗</a>
           </div>
           <div class="press-card">
+            <a class="press-thumb-wrap" data-shot="assets/shot-vllm-lora-pr2325.png" data-caption="vLLM-Ascend PR #2325（招商银行自定义 LoRA 算子内核贡献）">
+              <img class="press-thumb" src="assets/shot-vllm-lora-pr2325.png" alt="vLLM-Ascend LoRA PR #2325" />
+            </a>
+            <div class="press-meta">vLLM-Ascend PR #2325 · Release Notes 致谢</div>
+            <div class="press-head">自定义算子大幅提升昇腾 LoRA 性能</div>
+            <div class="press-quote">官方 Release Notes 明确致谢招商银行自定义内核显著提升多 LoRA 推理性能。</div>
+            <a class="press-source-link" href="https://github.com/vllm-project/vllm-ascend/pull/2325" target="_blank" rel="noopener">查看官方原文 ↗</a>
+          </div>
+          <div class="press-card">
+            <a class="press-thumb-wrap" data-shot="assets/shot-cncf-cmb.png" data-caption="CNCF 招商银行官方案例 · KubeCon China 2026 最终用户案例冠军">
+              <img class="press-thumb" src="assets/shot-cncf-cmb.png" alt="CNCF China Merchants Bank Case Study" />
+            </a>
             <div class="press-meta">CNCF / KubeCon China · 2026-09</div>
             <div class="press-head">招行获 CNCF 最终用户案例大赛冠军</div>
-            <div class="press-quote">HAMi + K8s 统管近万张含昇腾在内的异构加速卡，平均利用率提至 60%+，百万 Token 推理成本降超 60%。</div>
+            <div class="press-quote">HAMi + K8s 统管近万张异构加速卡，平均利用率提至 60%+，百万 Token 成本降超 60%。</div>
+            <a class="press-source-link" href="https://www.cncf.io/case-studies/china-merchants-bank/" target="_blank" rel="noopener">查看官方原文 ↗</a>
           </div>
           <div class="press-card">
-            <div class="press-meta">openEuler Summit 2026 · 2026-11</div>
-            <div class="press-head">Agentic Infra 大会分享超节点底座实践</div>
-            <div class="press-quote">招行 AI Infra 团队受邀同台探讨操作系统、超节点拓扑感知调度与智能体推理底座协同。</div>
-          </div>
-          <div class="press-card">
-            <div class="press-meta">招商银行官方发布 · 2026年初</div>
-            <div class="press-head">金融大模型全栈自研获深圳金融创新奖一等奖</div>
-            <div class="press-quote">推进“AI First”战略，打通“基础设施—大模型—应用”全栈，在零售、风控、研发智能体等数百场景规模落地。</div>
+            <a class="press-thumb-wrap" data-shot="assets/shot-openeuler-2026.png" data-caption="Agentic Infra 操作系统大会 & openEuler Summit 2026 官方主页">
+              <img class="press-thumb" src="assets/shot-openeuler-2026.png" alt="openEuler Summit 2026" />
+            </a>
+            <div class="press-meta">openEuler Summit 2026 · 2026-11 北京</div>
+            <div class="press-head">Agentic Infra 大会分享超节点实践</div>
+            <div class="press-quote">招行 AI Infra 架构师受邀同台探讨操作系统、超节点拓扑调度与智能体推理底座。</div>
+            <a class="press-source-link" href="https://www.openeuler.org/zh/interaction/summit-list/summit2026/" target="_blank" rel="noopener">查看官方原文 ↗</a>
           </div>
         </div>
       `,
@@ -1087,24 +1305,40 @@
 
         <div class="ppt-press-strip">
           <div class="press-card">
-            <div class="press-meta">vLLM-Ascend Release Notes · 2025–2026</div>
-            <div class="press-head">Custom LoRA Kernels &amp; Two Official Committers</div>
-            <div class="press-quote">Official release notes highlight CMB custom kernels boosting LoRA performance; @paulyu12 (LoRA) and @HF-001 (KV Offload/SpecDecode) drive core subsystems.</div>
+            <a class="press-thumb-wrap" data-shot="assets/shot-vllm-committers.png" data-caption="vLLM-Ascend Official Committers List (@paulyu12 / @HF-001)">
+              <img class="press-thumb" src="assets/shot-vllm-committers.png" alt="vLLM-Ascend Official Committers" />
+            </a>
+            <div class="press-meta">vLLM-Ascend Community · 2025–2026</div>
+            <div class="press-head">Two Official Committers Elected</div>
+            <div class="press-quote">Peng Yu (@paulyu12) and Kai Xiong (@HF-001) lead LoRA and KV Offload / SpecDecode subsystems.</div>
+            <a class="press-source-link" href="https://github.com/vllm-project/vllm-ascend/blob/main/docs/source/community/contributors.md" target="_blank" rel="noopener">Source ↗</a>
           </div>
           <div class="press-card">
+            <a class="press-thumb-wrap" data-shot="assets/shot-vllm-lora-pr2325.png" data-caption="vLLM-Ascend PR #2325 (CMB Custom LoRA Kernels)">
+              <img class="press-thumb" src="assets/shot-vllm-lora-pr2325.png" alt="vLLM-Ascend LoRA PR #2325" />
+            </a>
+            <div class="press-meta">vLLM-Ascend PR #2325 · Release Notes</div>
+            <div class="press-head">Custom Kernels Boost LoRA Performance</div>
+            <div class="press-quote">Official release notes credit CMB custom kernels for substantially accelerating multi-LoRA serving.</div>
+            <a class="press-source-link" href="https://github.com/vllm-project/vllm-ascend/pull/2325" target="_blank" rel="noopener">Source ↗</a>
+          </div>
+          <div class="press-card">
+            <a class="press-thumb-wrap" data-shot="assets/shot-cncf-cmb.png" data-caption="CNCF Official Case Study · China Merchants Bank (KubeCon China 2026 Winner)">
+              <img class="press-thumb" src="assets/shot-cncf-cmb.png" alt="CNCF China Merchants Bank Case Study" />
+            </a>
             <div class="press-meta">CNCF / KubeCon China · Sep 2026</div>
-            <div class="press-head">Champion of CNCF End User Case Study Award</div>
-            <div class="press-quote">HAMi + K8s manages ~10K heterogeneous chips including Ascend NPUs, lifting utilization to 60%+ and slashing inference cost per 1M tokens by 60%+.</div>
+            <div class="press-head">Champion of CNCF End User Case Study</div>
+            <div class="press-quote">HAMi + K8s unifies ~10K heterogeneous chips, lifting utilization to 60%+ and cutting 1M-token cost by 60%+.</div>
+            <a class="press-source-link" href="https://www.cncf.io/case-studies/china-merchants-bank/" target="_blank" rel="noopener">Source ↗</a>
           </div>
           <div class="press-card">
+            <a class="press-thumb-wrap" data-shot="assets/shot-openeuler-2026.png" data-caption="Agentic Infra & openEuler Summit 2026 Official Page">
+              <img class="press-thumb" src="assets/shot-openeuler-2026.png" alt="openEuler Summit 2026" />
+            </a>
             <div class="press-meta">openEuler Summit 2026 · Nov 2026</div>
-            <div class="press-head">Speaker at Agentic Infra &amp; openEuler Summit</div>
-            <div class="press-quote">CMB AI Infra team presented supernode topology-aware scheduling and operating system innovations for large-scale AI agents.</div>
-          </div>
-          <div class="press-card">
-            <div class="press-meta">CMB Official Release · Early 2026</div>
-            <div class="press-head">First Prize, Shenzhen Financial Innovation Award</div>
-            <div class="press-quote">Under CMB's "AI First" strategy, full-stack LLM infra supports hundreds of retail, risk, and DevAgent applications in production.</div>
+            <div class="press-head">Speaker at Agentic Infra Summit</div>
+            <div class="press-quote">CMB AI Infra architects presented supernode topology-aware scheduling and agentic OS co-design.</div>
+            <a class="press-source-link" href="https://www.openeuler.org/zh/interaction/summit-list/summit2026/" target="_blank" rel="noopener">Source ↗</a>
           </div>
         </div>
       `
@@ -1115,8 +1349,24 @@
       document.getElementById("ppt-jump-link").textContent = t.pptJump;
       document.getElementById("ppt-toolbar-title").textContent = t.pptToolbarTitle;
       document.getElementById("ppt-print-btn").textContent = t.pptPrintBtn;
-      document.getElementById("ppt-slide-body").innerHTML = PPT_SLIDE_HTML[state.lang];
+      const body = document.getElementById("ppt-slide-body");
+      body.innerHTML = PPT_SLIDE_HTML[state.lang];
+      body.querySelectorAll(".press-thumb-wrap").forEach(el => {
+        el.addEventListener("click", () => {
+          document.getElementById("lightbox-img").src = el.dataset.shot;
+          document.getElementById("lightbox-caption").textContent = el.dataset.caption;
+          document.getElementById("img-lightbox").classList.add("open");
+        });
+      });
     }
+
+    (function bindLightbox() {
+      const lb = document.getElementById("img-lightbox");
+      const close = () => lb.classList.remove("open");
+      document.getElementById("lightbox-close").addEventListener("click", close);
+      lb.addEventListener("click", (e) => { if (e.target === lb) close(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    })();
 
     function applyLang() {
       const t = I18N[state.lang];
