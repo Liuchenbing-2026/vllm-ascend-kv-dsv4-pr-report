@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSD Prefetch / Decode KV / DSv4·GLM5·Qwen 已合入 PR 精炼总表</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --merged-bg: #dcfce7;
+      --merged-fg: #166534;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 24px 48px;
+    }
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .title-wrap h1 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .as-of-badge {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 500;
+    }
+    .lang-btn {
+      cursor: pointer;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+    .lang-btn:hover { opacity: 0.9; }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .summary-cap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .summary-cap-body {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    }
+    .summary-cap-title {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .summary-cap-prose {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+    .cap-table-wrap {
+      overflow-x: auto;
+    }
+    .cap-table-wrap table tfoot td {
+      background: #f8fafc;
+      font-weight: 700;
+      border-top: 1px solid var(--border-strong);
+      border-bottom: none;
+    }
+    .detail-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .toolbar {
+      padding: 14px 20px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-input {
+      flex: 1 1 260px;
+      min-width: 220px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill {
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.12s ease;
+    }
+    .pill:hover { border-color: var(--primary); color: var(--primary); }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .count-info {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: auto;
+      font-weight: 500;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 820px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f1f5f9;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-merged { background: var(--merged-bg); color: var(--merged-fg); }
+    .badge-cat {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+
+    a.pr-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a.pr-link:hover { text-decoration: underline; }
+
+    .summary-main {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .orig-title {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      word-break: break-word;
+    }
+    .date-col {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 12px; }
+      .header { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-wrap">
+        <h1 id="page-title">SSD Prefetch / Decode KV / DSv4·GLM5·Qwen 已合入 PR 精炼总表</h1>
+        <p class="subtitle" id="page-subtitle">聚焦 SSD Prefetch · Decode KV 回存 · Blocksize 命中率 · IndexCache · DeepSeek / GLM5 / Qwen 核心适配与优化（已剔除文档类，仅保留 MERGED，共 27 条）</p>
+      </div>
+      <div class="header-actions">
+        <span class="as-of-badge" id="as-of-badge">仅 MERGED · 截至 2026-12-03</span>
+        <button class="lang-btn" id="lang-toggle" type="button">Switch to English</button>
+      </div>
+    </header>
+
+    <section class="summary-cap">
+      <div class="summary-cap-body">
+        <h2 class="summary-cap-title" id="cap-title">一、整体总结与核心贡献概览</h2>
+        <p class="summary-cap-prose" id="cap-prose"></p>
+      </div>
+      <div class="cap-table-wrap">
+        <table>
+          <thead>
+            <tr id="cap-thead-row"></tr>
+          </thead>
+          <tbody id="cap-tbody"></tbody>
+          <tfoot id="cap-tfoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="detail-header">
+        <h2 class="detail-title" id="detail-title">二、已合入 PR 明细清单（27 条）</h2>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <input id="search-input" class="search-input" type="text" placeholder="搜索 PR 编号、作者、作用或原标题..." />
+          <div class="filter-group" id="author-filters"></div>
+          <div class="count-info" id="filtered-count"></div>
+        </div>
+        <div class="toolbar-row">
+          <div class="filter-group" id="cat-filters"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="pr-thead-row"></tr>
+          </thead>
+          <tbody id="pr-tbody"></tbody>
+        </table>
+        <div id="empty-state" class="empty-state" style="display:none;"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const I18N = {
+      zh: {
+        pageTitle: "SSD Prefetch / Decode KV / DSv4·GLM5·Qwen 已合入 PR 精炼总表",
+        pageSubtitle: "聚焦 SSD Prefetch · Decode KV 回存 · Blocksize 命中率 · IndexCache · DeepSeek / GLM5 / Qwen 核心适配与优化（已剔除文档类，仅保留 MERGED，共 27 条）",
+        asOf: "仅 MERGED · 截至 2026-12-03",
+        langBtn: "Switch to English",
+        capTitle: "一、整体总结与核心贡献概览",
+        capProse: "围绕昇腾 NPU（vllm-ascend + Mooncake）推理全链路关键瓶颈，团队累计合入 27 项核心 PR（其中 Liuchenbing-2026 主导合入 20 项、HF-001 合入 5 项、ckeyever 合入 2 项）：在 KV 存储与传输层打通了独立 Mooncake SSD 预取、Decode 阶段 KV 回存与批量同步传输接口，解决长文本显存容量与跨步复用问题；在 DeepSeek V4 / V4.1 方向首创 IndexCache 跨步索引复用、落地 [32, 64, 128] 多档 Blocksize 命中率提升与 DSpark 自适应验证；在 GLM5 / GLM5 Flash 与 Qwen3.5 / GDN 系列中攻克 d2t 词表精度崩溃、TopKV2 AICore 异常、宽验证窗口状态错位及 LoRA 运行时等核心问题，全面支撑高吞吐、高精度规模化部署。",
+        capHeaders: ["核心方向", "关键技术贡献与业务价值", "合入 PR 数", "主要贡献者"],
+        capTotalLabel: "合计",
+        capTotalValue: "覆盖 KV 缓存分级、IndexCache / Blocksize 命中率优化与 DeepSeek / GLM5 / Qwen 三大主力模型核心问题闭环",
+        capTotalAuthors: "Liuchenbing-2026 (20) · HF-001 (5) · ckeyever (2)",
+        detailTitle: "二、已合入 PR 明细清单（27 条）",
+        searchPlaceholder: "搜索 PR 编号、作者、作用或原标题...",
+        emptyState: "没有匹配当前筛选条件的已合入 PR。",
+        showingCount: (n, total) => `当前显示 ${n} / ${total} 条已合入 PR`,
+        prHeaders: ["方向", "PR 链接", "状态", "作者", "合入日期", "一句话作用 & 原标题"],
+        authorLabels: {
+          all: "全部作者 (27)",
+          "Liuchenbing-2026": "Liuchenbing-2026 (20)",
+          "HF-001": "HF-001 (5)",
+          ckeyever: "ckeyever (2)"
+        },
+        catLabels: {
+          all: "全部方向 (27)",
+          ssd_prefetch: "SSD Prefetch (2)",
+          decode_kv: "Decode KV 回存 (1)",
+          blocksize: "Blocksize & 命中率 (3)",
+          indexcache: "IndexCache (1)",
+          dsv4_adapt: "DeepSeek / DSv4 & V4.1 (7)",
+          glm5: "GLM5 / Flash 精度与适配 (5)",
+          qwen_recent: "Qwen3.5 / GDN & 核心优化 (8)"
+        }
+      },
+      en: {
+        pageTitle: "Merged PR Table: SSD Prefetch, Decode KV & DSv4 / GLM5 / Qwen",
+        pageSubtitle: "Covers SSD Prefetch, Decode KV Writeback, Blocksize & Hit Rate, IndexCache, DeepSeek/GLM5/Qwen adaptations & core fixes (docs excluded, 27 MERGED PRs total)",
+        asOf: "MERGED Only · As of 2026-12-03",
+        langBtn: "切换中文",
+        capTitle: "1. Executive Summary & Contribution Overview",
+        capProse: "Across the core Ascend NPU inference stack (vllm-ascend + Mooncake), the team has landed 27 production PRs (20 by Liuchenbing-2026, 5 by HF-001, and 2 by ckeyever): enabling standalone Mooncake SSD prefetch, Decode-phase KV writeback, and batched array KV transfer for long-context reuse; pioneering DSv4 IndexCache reuse, multi-granularity [32, 64, 128] blocksize prefix hit-rate optimization, and DSpark adaptive verification for DeepSeek V4/V4.1; and resolving critical accuracy and runtime bottlenecks across GLM5/GLM5 Flash and Qwen3.5/GDN.",
+        capHeaders: ["Core Area", "Key Contributions & Value", "Merged PRs", "Contributors"],
+        capTotalLabel: "Total",
+        capTotalValue: "End-to-end coverage across KV tiering, IndexCache/Blocksize hit rate, and DeepSeek / GLM5 / Qwen core adaptations",
+        capTotalAuthors: "Liuchenbing-2026 (20) · HF-001 (5) · ckeyever (2)",
+        detailTitle: "2. Merged PR Detail List (27)",
+        searchPlaceholder: "Search PR #, author, summary, or original title...",
+        emptyState: "No merged PRs match the current filters.",
+        showingCount: (n, total) => `Showing ${n} of ${total} merged PRs`,
+        prHeaders: ["Topic", "PR Link", "Status", "Author", "Merged Date", "One-Sentence Summary & Original Title"],
+        authorLabels: {
+          all: "All Authors (27)",
+          "Liuchenbing-2026": "Liuchenbing-2026 (20)",
+          "HF-001": "HF-001 (5)",
+          ckeyever: "ckeyever (2)"
+        },
+        catLabels: {
+          all: "All Topics (27)",
+          ssd_prefetch: "SSD Prefetch (2)",
+          decode_kv: "Decode KV Writeback (1)",
+          blocksize: "Blocksize & Hit Rate (3)",
+          indexcache: "IndexCache (1)",
+          dsv4_adapt: "DeepSeek / DSv4 & V4.1 (7)",
+          glm5: "GLM5 / Flash Accuracy & Adapt (5)",
+          qwen_recent: "Qwen3.5 / GDN & Core Fixes (8)"
+        }
+      }
+    };
+
+    const CONTRIB_SUMMARY = [
+      {
+        area_zh: "KV 缓存分级加速（SSD Prefetch & Decode KV 回存）",
+        area_en: "KV Cache Tiering (SSD Prefetch & Decode KV Writeback)",
+        val_zh: "打通独立 Mooncake 客户端从 SSD 预取与 vllm-ascend 主干 Decode 阶段 KV 回存复用全链路，支撑长上下文与多轮复用。",
+        val_en: "Enables standalone Mooncake SSD prefetch and upstream Decode-phase KV writeback to Mooncake Store for long-context reuse.",
+        count: 3,
+        authors: "ckeyever (2) · HF-001 (1)"
+      },
+      {
+        area_zh: "DSv4 Blocksize 命中率与 IndexCache 复用",
+        area_en: "DSv4 Blocksize Hit Rate & IndexCache Reuse",
+        val_zh: "首创 IndexCache 跨步复用 Lightning Indexer Top-K 索引，适配 [32, 64, 128] 压缩块并校准命中长度与调度策略。",
+        val_en: "Introduces IndexCache for cross-step Top-K index reuse and adapts [32, 64, 128] compressed block sizes to boost APC hit rates.",
+        count: 4,
+        authors: "Liuchenbing-2026 (3) · HF-001 (1)"
+      },
+      {
+        area_zh: "DeepSeek / DSv4 & V4.1 核心适配",
+        area_en: "DeepSeek / DSv4 & V4.1 Core Adaptation",
+        val_zh: "落地 DSA 准入边界看护、KVOffload 注册对齐、ModelSlim 重载内存释放、FusedMoE 重叠优化及 DSpark 自适应验证。",
+        val_en: "Lands DSA admission bounds, KVOffload registration alignment, ModelSlim memory cleanup, FusedMoE overlap, and DSpark adaptive verify.",
+        count: 7,
+        authors: "Liuchenbing-2026 (4) · HF-001 (3)"
+      },
+      {
+        area_zh: "GLM5 / GLM5 Flash 精度修复与算子打通",
+        area_en: "GLM5 / GLM5 Flash Accuracy & Operator Fixes",
+        val_zh: "解决 GLM5 Flash（d2t 词表）与 GLM-5.2 W8A8 投机精度异常、TopKV2 VEC 507035 报错、MLA 参数化与 muls_add 融合。",
+        val_en: "Fixes DFlash d2t/W8A8 speculative acceptance accuracy, TopKV2 AICore 507035 errors, MLA parameterization, and muls_add fusion.",
+        count: 5,
+        authors: "Liuchenbing-2026 (5)"
+      },
+      {
+        area_zh: "Qwen3.5 / GDN 适配与核心调度/传输优化",
+        area_en: "Qwen3.5 / GDN Adaptation & Core Scheduler/Transfer Fixes",
+        val_zh: "完成 Qwen3.5 LoRA 与 GDN 宽验证窗口/MAX_MTP=16 修复，以及 Mooncake 批量传输、DFlash2 卷积排布与 DyntraLB 调度修复。",
+        val_en: "Covers Qwen3.5 LoRA, GDN wide verify windows & MAX_MTP=16, batched Mooncake transfer, DFlash2 conv layout, and DyntraLB scheduling.",
+        count: 8,
+        authors: "Liuchenbing-2026 (8)"
+      }
+    ];
+
+    const PRS = [
+      // 1. SSD Prefetch (2)
+      {
+        cat: "ssd_prefetch", repo: "vllm-project/vllm-ascend", num: "22197",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/22197",
+        author: "ckeyever", merged: "2026-12-02",
+        title: "[BugFix][KV Pool] Enable SSD prefetch for standalone Mooncake storage",
+        zh: "在 vllm-ascend 侧修复并打通独立 Mooncake 存储后端的 SSD 预取链路。",
+        en: "Enables and fixes the SSD prefetch path for standalone Mooncake storage in vllm-ascend."
+      },
+      {
+        cat: "ssd_prefetch", repo: "kvcache-ai/Mooncake", num: "5598",
+        url: "https://github.com/kvcache-ai/Mooncake/pull/5598",
+        author: "ckeyever", merged: "2026-11-24",
+        title: "[Store] Enable SSD prefetch for standalone mooncake_client",
+        zh: "在 Mooncake Store 侧为 standalone mooncake_client 开启从 SSD 预取 KV 块的能力（与 vllm-ascend #22197 配套）。",
+        en: "Enables SSD prefetch in Mooncake Store for standalone mooncake_client, paired with vllm-ascend #22197."
+      },
+
+      // 2. Decode KV Writeback (1)
+      {
+        cat: "decode_kv", repo: "vllm-project/vllm-ascend", num: "14455",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/14455",
+        author: "HF-001", merged: "2026-10-13",
+        title: "[Feature] Add decode offloading to Mooncake Store consumers",
+        zh: "在 vllm-ascend 主干合入 Decode 阶段 KV 回存 Mooncake Store 的核心能力，供后续请求直接复用。",
+        en: "Adds upstream Decode-phase KV offloading (writeback) to Mooncake Store consumers for subsequent reuse."
+      },
+
+      // 3. Blocksize & Hit Rate (3)
+      {
+        cat: "blocksize", repo: "vllm-project/vllm-ascend", num: "13330",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/13330",
+        author: "Liuchenbing-2026", merged: "2026-08-02",
+        title: "[v0.25.1rc][BugFix] Fix compressed prefix-cache hit length accounting",
+        zh: "修复压缩前缀缓存命中长度（hit length）核算偏差问题并合入 vllm-ascend。",
+        en: "Fixes compressed prefix-cache hit length accounting in vllm-ascend."
+      },
+      {
+        cat: "blocksize", repo: "vllm-project/vllm-ascend", num: "11107",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/11107",
+        author: "HF-001", merged: "2026-07-01",
+        title: "[Performance] DSV4 prefix cache hit rate optimize",
+        zh: "优化 DSv4 前缀缓存命中率策略与调度匹配逻辑，减少非必要缓存失效。",
+        en: "Optimizes DSv4 prefix cache hit rate and matching strategy to reduce unnecessary cache misses."
+      },
+      {
+        cat: "blocksize", repo: "vllm-project/vllm-ascend", num: "10354",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/10354",
+        author: "Liuchenbing-2026", merged: "2026-06-12",
+        title: "[Feature][DSv4] Support compressor block size [32,64,128] to improve automatic prefix cache hit rate",
+        zh: "为 DSv4 压缩缓存适配 [32, 64, 128] 多档 block_size，减小块粒度以提升自动前缀缓存（APC）命中率。",
+        en: "Supports [32, 64, 128] compressor block sizes for DSv4 to improve automatic prefix cache (APC) hit rates."
+      },
+
+      // 4. IndexCache (1)
+      {
+        cat: "indexcache", repo: "vllm-project/vllm-ascend", num: "9390",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/9390",
+        author: "Liuchenbing-2026", merged: "2026-05-25",
+        title: "[Feature] IndexCache: reuse topk_indices across decode steps for DSA models (DeepSeek V4)",
+        zh: "为 DSv4 DSA 模型引入 IndexCache：跨 Decode 步复用 Lightning Indexer topk_indices，省去重复计算开销。",
+        en: "Introduces IndexCache for DSv4 DSA models to reuse topk_indices across decode steps and skip redundant indexer compute."
+      },
+
+      // 5. DeepSeek / DSv4 & V4.1 Adaptation (7)
+      {
+        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "24178",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/24178",
+        author: "HF-001", merged: "2026-12-02",
+        title: "[Doc] Document DSpark adaptive verification and ACL Graph for DeepSeek-V4.1-Flash",
+        zh: "补充 DeepSeek-V4.1-Flash 启用 DSpark 自适应验证与 ACL Graph 的官方配置文档。",
+        en: "Documents DSpark adaptive verification and ACL Graph usage for DeepSeek-V4.1-Flash."
+      },
+      {
+        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "21137",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/21137",
+        author: "HF-001", merged: "2026-11-19",
+        title: "[Feature] add Dspark adaptive verification for Deepseek-v4.1",
+        zh: "为 DeepSeek V4.1 的 DSpark 投机推理合入自适应验证机制，提升多步草稿接收吞吐。",
+        en: "Adds DSpark adaptive verification for DeepSeek V4.1 speculative decoding."
+      },
+      {
+        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "22122",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/22122",
+        author: "HF-001", merged: "2026-11-17",
+        title: "[Bugfix] Correct DeepSeek V4.1 DSpark auxiliary layer capture",
+        zh: "修复 DeepSeek V4.1 DSpark 在图捕获模式下辅助层的捕获逻辑错误。",
+        en: "Fixes auxiliary layer capture for DeepSeek V4.1 DSpark under graph execution."
+      },
+      {
+        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "14421",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/14421",
+        author: "Liuchenbing-2026", merged: "2026-11-05",
+        title: "[BugFix][KVOffload] Align native cache registration with offloading group selection",
+        zh: "对齐原生 KV Cache 注册与卸载分组选择，修复 DeepSeek/混合架构在 KVOffload 下的注册错位。",
+        en: "Aligns native KV cache registration with offloading group selection for DeepSeek and hybrid models."
+      },
+      {
+        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "17344",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/17344",
+        author: "Liuchenbing-2026", merged: "2026-10-30",
+        title: "[BugFix][Quantization] Release ModelSlim MoE reload metadata references",
+        zh: "释放 ModelSlim MoE 权重重载后残留的元数据引用，消除量化 MoE 模型（DeepSeek/GLM 等）显存泄漏。",
+        en: "Releases stale ModelSlim MoE reload metadata references to avoid device memory retention."
+      },
+      {
+        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "9548",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/9548",
+        author: "Liuchenbing-2026", merged: "2026-05-26",
+        title: "[BugFix] Cap DSv4 DSA admission to startup pool-sizing bound",
+        zh: "将 DSv4 DSA 并发准入上界与启动时池大小边界对齐，防止运行期越界 OOM 或崩溃。",
+        en: "Caps DSv4 DSA request admission to the startup KV pool sizing bound to prevent runtime overflows."
+      },
+      {
+        cat: "dsv4_adapt", repo: "vllm-project/vllm-ascend", num: "9413",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/9413",
+        author: "Liuchenbing-2026", merged: "2026-05-25",
+        title: "[Performance] Optimize shared expert overlap timing in FusedMoE",
+        zh: "优化 FusedMoE 中共享专家与路由专家的通信/计算重叠时机，提升 DeepSeek 系列 MoE 吞吐。",
+        en: "Optimizes shared-expert overlap timing in FusedMoE to improve DeepSeek MoE throughput."
+      },
+
+      // 6. GLM5 / GLM5 Flash Accuracy & Adaptation (5)
+      {
+        cat: "glm5", repo: "vllm-project/vllm-ascend", num: "16595",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/16595",
+        author: "Liuchenbing-2026", merged: "2026-09-18",
+        title: "[BugFix] Avoid TopKV2 aicore VEC error (507035) in GLM5 Next lightning indexer",
+        zh: "修复 GLM5 Next Lightning Indexer 中 TopKV2 触发 AI Core VEC 错误码 507035 的算子异常。",
+        en: "Fixes the TopKV2 AICore VEC error (507035) in the GLM5 Next lightning indexer."
+      },
+      {
+        cat: "glm5", repo: "vllm-project/vllm-ascend", num: "12262",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/12262",
+        author: "Liuchenbing-2026", merged: "2026-07-24",
+        title: "[BugFix][GLM-5.2][SpecDecode] Fix DSpark W8A8 eager acceptance",
+        zh: "修复 GLM-5.2 W8A8 量化模型在 Eager 模式下 DSpark 投机解码接收率异常与精度问题。",
+        en: "Fixes DSpark W8A8 eager-mode speculative acceptance accuracy for GLM-5.2."
+      },
+      {
+        cat: "glm5", repo: "vllm-project/vllm-ascend", num: "9795",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/9795",
+        author: "Liuchenbing-2026", merged: "2026-06-03",
+        title: "[BugFix][SpecDecode] Keep draft lm_head for DFlash with reduced (d2t) vocab",
+        zh: "修复 GLM5 Flash（DFlash）使用压缩词表 d2t 时草稿头 lm_head 被误丢弃导致的投机解码精度崩溃。",
+        en: "Keeps the draft lm_head when DFlash (GLM5 Flash) uses a reduced d2t vocabulary, fixing acceptance accuracy."
+      },
+      {
+        cat: "glm5", repo: "vllm-project/vllm-ascend", num: "6902",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/6902",
+        author: "Liuchenbing-2026", merged: "2026-03-09",
+        title: "[feat] parameterize hardcoded MLA dimensions to support GLM5-W8A8",
+        zh: "将 MLA 中硬编码的头维度参数化，全面打通 GLM5-W8A8 量化推理。",
+        en: "Parameterizes hardcoded MLA dimensions to support GLM5-W8A8."
+      },
+      {
+        cat: "glm5", repo: "vllm-project/vllm-ascend", num: "6928",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/6928",
+        author: "Liuchenbing-2026", merged: "2026-03-05",
+        title: "[BugFix] Fix muls_add fusion not working for GLM5 models",
+        zh: "修复 muls_add 融合算子在 GLM5 模型上未生效的问题。",
+        en: "Fixes muls_add fusion not taking effect on GLM5 models."
+      },
+
+      // 7. Qwen3.5 / GDN & Core Fixes (8)
+      {
+        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "23675",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/23675",
+        author: "Liuchenbing-2026", merged: "2026-12-02",
+        title: "[BugFix][Scheduler] Evict worker request slot on DyntraLB pause",
+        zh: "在 DyntraLB 动态负载均衡暂停请求时及时驱逐 worker 请求槽位，防止状态残留。",
+        en: "Evicts worker request slots upon DyntraLB pause to prevent stale scheduler state."
+      },
+      {
+        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "23091",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/23091",
+        author: "Liuchenbing-2026", merged: "2026-12-01",
+        title: "[Performance][KV Transfer] Use Mooncake batch_transfer_sync_*_arrays with legacy fallback",
+        zh: "采用 Mooncake 批量同步数组传输接口（带旧版兼容回退），降低 DeepSeek/混合架构 KV 传输开销。",
+        en: "Uses Mooncake batch_transfer_sync_*_arrays with legacy fallback to reduce KV transfer overhead."
+      },
+      {
+        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "23193",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/23193",
+        author: "Liuchenbing-2026", merged: "2026-12-01",
+        title: "[BugFix] Fix DFlash2 grouped conv block_size for anchor-first query layout",
+        zh: "修复 DFlash2（GLM5/Qwen4 投机草稿）在 anchor-first 查询排布下分组卷积 block_size 错位。",
+        en: "Fixes DFlash2 grouped conv block_size under anchor-first query layout."
+      },
+      {
+        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "23406",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/23406",
+        author: "Liuchenbing-2026", merged: "2026-11-30",
+        title: "[BugFix][Worker] Inherit GPUWorker.get_encoder_timing_stats on Ascend",
+        zh: "在 Ascend Worker 中继承上游 get_encoder_timing_stats，修复多模态计时统计缺失报错。",
+        en: "Inherits GPUWorker.get_encoder_timing_stats on Ascend to fix missing timing stats."
+      },
+      {
+        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "22804",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/22804",
+        author: "Liuchenbing-2026", merged: "2026-11-27",
+        title: "[Refactor][SpecDecode] Align MRV2 init_speculator dispatch with upstream vLLM",
+        zh: "对齐 MRV2 init_speculator 分发路径与上游 vLLM，统合 DeepSeek/GLM/Qwen 投机初始化。",
+        en: "Aligns MRV2 init_speculator dispatch with upstream vLLM across speculative drafters."
+      },
+      {
+        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "16292",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/16292",
+        author: "Liuchenbing-2026", merged: "2026-11-09",
+        title: "[BugFix][SpecDecode] Handle wide GDN verify windows with correct sequence state",
+        zh: "修复 Qwen3.5/3.8 等 GDN 线性注意力模型在宽验证窗口下的序列状态维护错误并合入 vllm-ascend。",
+        en: "Fixes GDN verify window sequence state handling for Qwen3.5/3.8 in vllm-ascend."
+      },
+      {
+        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "14228",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/14228",
+        author: "Liuchenbing-2026", merged: "2026-08-15",
+        title: "[v0.26.0rc][Bugfix][LoRA][Qwen3.5] Backport dense LoRA runtime fixes from #11940",
+        zh: "修复 Qwen3.5 稠密模型 LoRA 运行时问题并合入 vllm-ascend。",
+        en: "Fixes Qwen3.5 dense LoRA runtime issues in vllm-ascend."
+      },
+      {
+        cat: "qwen_recent", repo: "vllm-project/vllm-ascend", num: "11236",
+        url: "https://github.com/vllm-project/vllm-ascend/pull/11236",
+        author: "Liuchenbing-2026", merged: "2026-07-06",
+        title: "[Feature][Ops] Increase MAX_MTP from 8 to 16 for recurrent_gated_delta_rule",
+        zh: "将 Qwen 线性注意力算子 recurrent_gated_delta_rule 的 MAX_MTP 从 8 扩至 16 并合入 vllm-ascend。",
+        en: "Increases MAX_MTP from 8 to 16 in recurrent_gated_delta_rule for Qwen linear-attention spec decode in vllm-ascend."
+      }
+    ];
+
+    let state = {
+      lang: "zh",
+      author: "all",
+      cat: "all",
+      query: ""
+    };
+
+    function shortRepo(repo) {
+      if (repo === "vllm-project/vllm-ascend") return "vllm-ascend";
+      if (repo === "kvcache-ai/Mooncake") return "Mooncake";
+      return repo;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderFilters() {
+      const t = I18N[state.lang];
+      const makeGroup = (elId, keys, labels, stateKey) => {
+        const el = document.getElementById(elId);
+        el.innerHTML = keys.map(k => `
+          <button type="button" class="pill ${state[stateKey] === k ? "active" : ""}" data-key="${stateKey}" data-val="${k}">
+            ${escapeHtml(labels[k])}
+          </button>
+        `).join("");
+      };
+      makeGroup("author-filters", ["all", "Liuchenbing-2026", "HF-001", "ckeyever"], t.authorLabels, "author");
+      makeGroup("cat-filters", ["all", "ssd_prefetch", "decode_kv", "blocksize", "indexcache", "dsv4_adapt", "glm5", "qwen_recent"], t.catLabels, "cat");
+
+      document.querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state[btn.dataset.key] = btn.dataset.val;
+          renderFilters();
+          renderTable();
+        });
+      });
+    }
+
+    function renderTable() {
+      const t = I18N[state.lang];
+      document.getElementById("pr-thead-row").innerHTML =
+        t.prHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join("");
+
+      const q = state.query.trim().toLowerCase();
+      const filtered = PRS.filter(p => {
+        if (state.author !== "all" && p.author !== state.author) return false;
+        if (state.cat !== "all" && p.cat !== state.cat) return false;
+        if (!q) return true;
+        const hay = `${p.repo}#${p.num} ${p.author} ${p.title} ${p.zh} ${p.en} ${t.catLabels[p.cat]}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      document.getElementById("filtered-count").textContent = t.showingCount(filtered.length, PRS.length);
+      const tbody = document.getElementById("pr-tbody");
+      const empty = document.getElementById("empty-state");
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        empty.textContent = t.emptyState;
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+
+      tbody.innerHTML = filtered.map(p => {
+        const summary = state.lang === "zh" ? p.zh : p.en;
+        const catText = t.catLabels[p.cat].replace(/\s*\(\d+\)$/, "");
+        return `
+          <tr>
+            <td><span class="badge badge-cat">${escapeHtml(catText)}</span></td>
+            <td style="white-space:nowrap;">
+              <a class="pr-link" href="${p.url}" target="_blank" rel="noopener">${escapeHtml(shortRepo(p.repo))}#${escapeHtml(p.num)}</a>
+            </td>
+            <td><span class="badge badge-merged">MERGED</span></td>
+            <td style="white-space:nowrap;font-weight:500;">${escapeHtml(p.author)}</td>
+            <td class="date-col">${escapeHtml(p.merged)}</td>
+            <td>
+              <div class="summary-main">${escapeHtml(summary)}</div>
+              <div class="orig-title">${escapeHtml(p.title)}</div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderCapSummary() {
+      const t = I18N[state.lang];
+      document.getElementById("cap-title").textContent = t.capTitle;
+      document.getElementById("cap-prose").textContent = t.capProse;
+      document.getElementById("detail-title").textContent = t.detailTitle;
+      document.getElementById("cap-thead-row").innerHTML =
+        t.capHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join("");
+      document.getElementById("cap-tbody").innerHTML = CONTRIB_SUMMARY.map(r => `
+        <tr>
+          <td style="font-weight:600;white-space:nowrap;">${escapeHtml(state.lang === "zh" ? r.area_zh : r.area_en)}</td>
+          <td>${escapeHtml(state.lang === "zh" ? r.val_zh : r.val_en)}</td>
+          <td style="font-variant-numeric:tabular-nums;font-weight:700;color:var(--merged-fg);white-space:nowrap;">${r.count}</td>
+          <td style="white-space:nowrap;color:var(--text-secondary);">${escapeHtml(r.authors)}</td>
+        </tr>
+      `).join("");
+      const totalCnt = CONTRIB_SUMMARY.reduce((s, r) => s + r.count, 0);
+      document.getElementById("cap-tfoot").innerHTML = `
+        <tr>
+          <td>${escapeHtml(t.capTotalLabel)}</td>
+          <td>${escapeHtml(t.capTotalValue)}</td>
+          <td style="font-variant-numeric:tabular-nums;color:var(--merged-fg);">${totalCnt}</td>
+          <td>${escapeHtml(t.capTotalAuthors)}</td>
+        </tr>
+      `;
+    }
+
+    function applyLang() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      document.getElementById("page-title").textContent = t.pageTitle;
+      document.getElementById("page-subtitle").textContent = t.pageSubtitle;
+      document.getElementById("as-of-badge").textContent = t.asOf;
+      document.getElementById("lang-toggle").textContent = t.langBtn;
+      document.getElementById("search-input").placeholder = t.searchPlaceholder;
+      renderCapSummary();
+      renderFilters();
+      renderTable();
+    }
+
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      state.lang = state.lang === "zh" ? "en" : "zh";
+      applyLang();
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderTable();
+    });
+
+    applyLang();
+  </script>
+</body>
+</html>
